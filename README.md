@@ -29,9 +29,8 @@ Compose lance ZooKeeper et le broker Kafka. Les ports hôtes `2182` et `9093` so
 ## Parcours 3 — Application
 Démarrer le broker manuellement ou par Compose, puis :
 ```powershell
-$repo = (Resolve-Path '.maven-cache').Path.Replace('\', '/')
-mvn "-Dmaven.repo.local=$repo" test package
-mvn "-Dmaven.repo.local=$repo" spring-boot:run
+mvn package
+mvn spring-boot:run
 ```
 - `POST http://localhost:8080/pageEvent/publish?name=P1&topic=T2` publie un événement REST sur T2.
 - Un Consumer Spring Cloud Stream écoute T2.
@@ -43,4 +42,4 @@ mvn "-Dmaven.repo.local=$repo" spring-boot:run
 ## Notes
 Un démarrage Compose exige un moteur Docker actif. Pour le mode manuel, Java 21 doit être dans `PATH`. L'application utilise des topics auto-créés pour une instance locale de développement.
 
-L'application accepte `KAFKA_BOOTSTRAP_SERVERS` (par défaut `localhost:9092`). Avec la configuration Compose ci-dessus, le port hôte `9093` évite les ports locaux déjà réservés; lancer l'application depuis l'hôte avec `$env:KAFKA_BOOTSTRAP_SERVERS='localhost:9093'` avant la commande Maven. Le chemin absolu normalisé du dépôt Maven est nécessaire dans cet environnement pour que Maven retrouve correctement le cache local.
+L'application accepte `KAFKA_BOOTSTRAP_SERVERS` (par défaut `localhost:9092`). Avec la configuration Compose ci-dessus, le port hôte `9093` évite les ports locaux déjà réservés; lancer l'application depuis l'hôte avec `$env:KAFKA_BOOTSTRAP_SERVERS='localhost:9093'` avant la commande Maven.
