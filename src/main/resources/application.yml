@@ -1,0 +1,77 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: page-event-app
+  cloud:
+    function:
+      definition: pageEventConsumer;pageEventSupplier;pageEventAnalytics;analyticsConsumer
+    stream:
+      default-binder: kafka
+      binders:
+        kafka:
+          type: kafka
+          environment:
+            spring:
+              cloud:
+                stream:
+                  kafka:
+                    binder:
+                      brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+        kafkaStreams:
+          type: kstream
+          default-candidate: false
+          environment:
+            spring:
+              cloud:
+                stream:
+                  kafka:
+                    streams:
+                      binder:
+                        brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+      bindings:
+        pageEventConsumer-in-0:
+          binder: kafka
+          destination: T2
+          group: page-event-consumer
+          content-type: application/json
+        pageEventSupplier-out-0:
+          binder: kafka
+          destination: T3
+          content-type: application/json
+        pageEventAnalytics-in-0:
+          binder: kafkaStreams
+          destination: T3
+          content-type: application/json
+        pageEventAnalytics-out-0:
+          binder: kafkaStreams
+          destination: T4
+          content-type: application/json
+        analyticsConsumer-in-0:
+          binder: kafka
+          destination: T4
+          group: analytics-web
+          content-type: application/octet-stream
+        publishPageEvent-out-0:
+          binder: kafka
+          destination: T2
+          content-type: application/json
+      poller:
+        fixed-delay: 1000
+      kafka:
+        streams:
+          binder:
+            application-id: page-event-analytics
+            brokers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+            state-dir: ./data/kafka-streams
+            configuration:
+              commit.interval.ms: 1000
+              default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+          bindings:
+            pageEventAnalytics-in-0:
+              consumer:
+                materialized-as: count-store
+logging:
+  level:
+    root: INFO
+    ma.univ.pageevent: INFO

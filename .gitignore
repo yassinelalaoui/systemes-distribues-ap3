@@ -1,0 +1,22 @@
+target/
+.maven-cache/
+.docker-anonymous/
+.idea/
+.vscode/
+*.tgz
+kafka_2.13-3.7.1/
+data/
+
+# Local builds and credentials
+target/
+.maven-cache/
+node_modules/
+.npm-cache/
+.angular/
+dist/
+.idea/
+*.log
+.env
+*.local.json
+evidence/
+*.tgz
